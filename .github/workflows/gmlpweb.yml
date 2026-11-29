@@ -30,9 +30,9 @@ jobs:
         run: dotnet publish gmlpweb/gmlpweb.csproj -c Release -o release
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: release/wwwroot
 
       - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v5.0.0
+        uses: actions/deploy-pages@v5.0.1
