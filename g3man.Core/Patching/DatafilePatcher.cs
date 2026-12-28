@@ -226,22 +226,18 @@ public class DatafilePatcher(Action<string> setStatus) {
 	*
 	* This is pretty old code. I don't remember how much of it is necessary or could be improved.
 	*/
-	// TODO: There's several instances now where maps between an asset's name and the asset are made more than once. They should be made once.
 	private MergeProduct merge(UndertaleData data, UndertaleData modData, string modFolderPath) {
+		
 		int stringListLength = data.Strings.Count;
 		uint addInstanceId = data.GeneralInfo.LastObj - 100000;
 		data.GeneralInfo.LastObj += modData.GeneralInfo.LastObj - 100000;
-		
-		
 		int lastTexturePage = data.EmbeddedTextures.Count - 1;
 		int lastTexturePageItem = data.TexturePageItems.Count - 1;
-
-		
-		Dictionary<UndertaleEmbeddedTexture, int> dict = new Dictionary<UndertaleEmbeddedTexture, int>();
+		Dictionary<UndertaleEmbeddedTexture, int> dict = new();
 		foreach (UndertaleEmbeddedTexture embeddedTexture in modData.EmbeddedTextures) {
 			if (embeddedTexture.TextureInfo.Name.Content == "__YY__0fallbacktexture.png_YYG_AUTO_GEN_TEX_GROUP_NAME_")
 				continue;
-			UndertaleEmbeddedTexture newTexture = new UndertaleEmbeddedTexture();
+			UndertaleEmbeddedTexture newTexture = new();
 			lastTexturePage++;
 			newTexture.Name = new UndertaleString("Texture " + lastTexturePage);
 			newTexture.TextureData.Image = embeddedTexture.TextureData.Image;
@@ -249,7 +245,7 @@ public class DatafilePatcher(Action<string> setStatus) {
 			dict.Add(embeddedTexture, lastTexturePage);
 		}
 		
-		// TODO: I think instead of adding texture entries per sprite and texture entries per bg,
+		// TODO: I think instead of adding texture entries per sprite, bg, and font,
 		// all texture entries could maybe just be added together
 		
 		MergeLists(data.Sprites, modData.Sprites, canMimic: true, (sprite, _) => {
@@ -281,6 +277,17 @@ public class DatafilePatcher(Action<string> setStatus) {
 			return true;
 		});
 
+		// TODO: this is the same as the above
+		MergeLists(data.Fonts, modData.Fonts, canMimic: true, (font, _) => {
+			if (font.Texture is not null) {
+				int newIndex = dict[font.Texture.TexturePage];
+				font.Texture.TexturePage = data.EmbeddedTextures[newIndex];
+				lastTexturePageItem++;
+				font.Texture.Name = new UndertaleString("PageItem " + lastTexturePageItem);
+				data.TexturePageItems.Add(font.Texture);
+			}
+			return true;
+		});
 		
 		Dictionary<UndertaleAudioGroup, int> audioGroupLengths = data.Sounds.GroupBy(x => x.AudioGroup)
 			.ToDictionary(group => group.Key, group => group.Count());
@@ -423,8 +430,6 @@ public class DatafilePatcher(Action<string> setStatus) {
 
 		MergeLists(data.AnimationCurves, modData.AnimationCurves);
 		
-
-		
 		// TODO: test these
 		MergeLists(data.ParticleSystems, modData.ParticleSystems);
 		MergeLists(data.ParticleSystemEmitters, modData.ParticleSystemEmitters, canMimic: false);
@@ -432,8 +437,6 @@ public class DatafilePatcher(Action<string> setStatus) {
 		MergeLists(data.Timelines, modData.Timelines);
 		MergeLists(data.Paths, modData.Paths);
 		MergeLists(data.Shaders, modData.Shaders);
-		
-
 		
 		foreach (UndertaleGlobalInit script in modData.GlobalInitScripts)
 			data.GlobalInitScripts.Add(script);
