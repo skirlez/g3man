@@ -249,6 +249,10 @@ public static class UI {
 			Settings? settings = Settings.GetDefault();
 			if (settings is null)
 				return;
+			if (Gtk.Functions.GetMajorVersion() == 4 && Gtk.Functions.GetMinorVersion() < 20) {
+				// gtk-interface-color-scheme doesn't exist yet
+				return;
+			}
 			settings.GtkInterfaceColorScheme = colorScheme switch {
 				ColorScheme.SystemDefault => InterfaceColorScheme.Default,
 				ColorScheme.Light => InterfaceColorScheme.Light,
