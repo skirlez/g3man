@@ -454,7 +454,7 @@ public class DatafilePatcher(Action<string> setStatus) {
 	private void MergeTags(UndertaleData data, UndertaleData modData) {
 		if (modData.Tags is not null) {
 			// todo i don't know if this is the best way to initialize
-			if (data.Tags is null ) {
+			if (data.Tags is null) {
 				UndertaleChunkTAGS chunk = new();
 				chunk.Object = new UndertaleTags();
 				chunk.Object.Tags = new UndertaleSimpleListString();
@@ -479,11 +479,14 @@ public class DatafilePatcher(Action<string> setStatus) {
 					modList = (IList)modData.Sprites;
 					list = (IList)data.Sprites;
 				}
+				else if (type == 5) {
+					modList = (IList)modData.Scripts;
+					list = (IList)data.Scripts;
+					modIndex -= 100000;
+				}
 				else {
 					throw new Exception($"TODO: other types for tags. need to Research this. sorry");
 				}
-				
-			
 				
 				UndertaleNamedResource res = (UndertaleNamedResource)modList[modIndex]!;
 				// TODO: support mimiced assets
